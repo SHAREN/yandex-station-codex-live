@@ -1,0 +1,30 @@
+# Explicit approval and all current repository CI jobs are required.
+merge_queue:
+  max_parallel_checks: 1
+queue_rules:
+  - name: verified
+    batch_size: 1
+    checks_timeout: 90 minutes
+    merge_method: merge
+    queue_conditions:
+      - base = main
+      - -draft
+      - -from-fork
+      - label = merge-approved
+      - check-success = @github-actions/python
+      - check-success = @github-actions/station-go
+    merge_conditions:
+      - check-success = @github-actions/python
+      - check-success = @github-actions/station-go
+pull_request_rules:
+  - name: queue explicitly approved and tested changes
+    conditions:
+      - base = main
+      - -draft
+      - -from-fork
+      - label = merge-approved
+      - check-success = @github-actions/python
+      - check-success = @github-actions/station-go
+    actions:
+      queue:
+        name: verified
